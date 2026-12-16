@@ -1,9 +1,12 @@
 package garipov.database.clinic.service;
 
+import garipov.database.clinic.dto.response.DepartmentResponse;
 import garipov.database.clinic.entity.Department;
 import garipov.database.clinic.repository.DepartmentRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,16 +26,19 @@ public class DepartmentService {
 				));
 	}
 
-	public List<Department> getAll() {
-		return departmentRepository.findAll();
+	@Cacheable(cacheNames = "departments", key = "'all'")
+	public List<DepartmentResponse> getAll() {
+		return departmentRepository.findAll().stream().map(DepartmentResponse::from).toList();
 	}
 
 	@Transactional
+	@CacheEvict(cacheNames = "departments", key = "'all'")
 	public Department create(Department department) {
 		return departmentRepository.save(department);
 	}
 
 	@Transactional
+	@CacheEvict(cacheNames = "departments", key = "'all'")
 	public Department update(Long id, Department updatedDepartment) {
 		Department department = getById(id);
 
@@ -44,6 +50,7 @@ public class DepartmentService {
 	}
 
 	@Transactional
+	@CacheEvict(cacheNames = "departments", key = "'all'")
 	public void delete(Long id) {
 		Department department = getById(id);
 

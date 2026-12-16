@@ -1,10 +1,13 @@
 package garipov.database.clinic.controller;
 
 import garipov.database.clinic.dto.request.DoctorRequest;
+import garipov.database.clinic.dto.response.DoctorRankResponse;
 import garipov.database.clinic.dto.response.DoctorResponse;
 import garipov.database.clinic.entity.Doctor;
+import garipov.database.clinic.service.DoctorRankingService;
 import garipov.database.clinic.service.DoctorService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -17,6 +20,17 @@ import java.util.List;
 public class DoctorController {
 
 	private final DoctorService doctorService;
+	private final DoctorRankingService ranking;
+
+	@GetMapping("/ranking")
+	public List<DoctorRankResponse> top(@RequestParam(defaultValue = "10") @Positive int limit) {
+		return ranking.top(limit);
+	}
+
+	@GetMapping("/{id}/rank")
+	public DoctorRankResponse rank(@PathVariable Long id) {
+		return ranking.rank(id);
+	}
 
 	@GetMapping("/{id}")
 	public DoctorResponse getById(@PathVariable Long id) {

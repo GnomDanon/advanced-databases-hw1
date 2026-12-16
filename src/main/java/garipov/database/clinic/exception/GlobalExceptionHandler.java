@@ -12,6 +12,15 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+	@ExceptionHandler(AppointmentLimitExceededException.class)
+	public ResponseEntity<Map<String, String>> handleAppointmentLimit(
+			AppointmentLimitExceededException exception
+	) {
+		return ResponseEntity
+				.status(HttpStatus.TOO_MANY_REQUESTS)
+				.body(Map.of("error", exception.getMessage()));
+	}
+
 	@ExceptionHandler(EntityNotFoundException.class)
 	public ResponseEntity<Map<String, String>> handleNotFound(
 			EntityNotFoundException exception

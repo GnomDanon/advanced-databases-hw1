@@ -20,15 +20,12 @@ public class DepartmentController {
 
 	@GetMapping("/{id}")
 	public DepartmentResponse getById(@PathVariable Long id) {
-		return toResponse(departmentService.getById(id));
+		return DepartmentResponse.from(departmentService.getById(id));
 	}
 
 	@GetMapping
 	public List<DepartmentResponse> getAll() {
-		return departmentService.getAll()
-				.stream()
-				.map(this::toResponse)
-				.toList();
+		return departmentService.getAll();
 	}
 
 	@PostMapping
@@ -39,7 +36,7 @@ public class DepartmentController {
 		department.setFloor(request.getFloor());
 		department.setDescription(request.getDescription());
 
-		return toResponse(departmentService.create(department));
+		return DepartmentResponse.from(departmentService.create(department));
 	}
 
 	@PutMapping("/{id}")
@@ -52,21 +49,12 @@ public class DepartmentController {
 		department.setFloor(request.getFloor());
 		department.setDescription(request.getDescription());
 
-		return toResponse(departmentService.update(id, department));
+		return DepartmentResponse.from(departmentService.update(id, department));
 	}
 
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void delete(@PathVariable Long id) {
 		departmentService.delete(id);
-	}
-
-	private DepartmentResponse toResponse(Department department) {
-		return new DepartmentResponse(
-				department.getId(),
-				department.getName(),
-				department.getFloor(),
-				department.getDescription()
-		);
 	}
 }

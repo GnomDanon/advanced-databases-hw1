@@ -8,6 +8,7 @@ import garipov.database.clinic.entity.Patient;
 import garipov.database.clinic.repository.AppointmentRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,8 +20,10 @@ import java.util.List;
 public class AppointmentService {
 
 	private final AppointmentRepository appointmentRepository;
+	private final ApplicationEventPublisher events;
 	private final DoctorService doctorService;
 	private final PatientService patientService;
+	private final AppointmentRateLimiter rateLimiter;
 
 	public Appointment getById(Long id) {
 		return appointmentRepository.findByIdWithDetails(id)
@@ -53,11 +56,14 @@ public class AppointmentService {
 	) {
 		Doctor doctor = doctorService.getById(doctorId);
 		Patient patient = patientService.getById(patientId);
+		rateLimiter.check(doctorId);
 
 		doctor.addAppointment(appointment);
 		patient.addAppointment(appointment);
 
-		return appointmentRepository.save(appointment);
+		Appointment saved = appointmentRepository.save(appointment);
+		events.publishEvent(new DoctorRankingChanged(doctorId));
+		return saved;
 	}
 
 	@Transactional
@@ -71,5 +77,6 @@ public class AppointmentService {
 	public void delete(Long id) {
 		Appointment appointment = getById(id);
 		appointmentRepository.delete(appointment);
+		events.publishEvent(new DoctorRankingChanged(appointment.getDoctor().getId()));
 	}
 }
